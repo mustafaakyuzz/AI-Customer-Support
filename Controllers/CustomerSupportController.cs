@@ -27,5 +27,25 @@ namespace AiCustomerSupport.Api.Controllers
 
             return Ok(result);
         }
+
+        [HttpPost("reply/stream")]
+        public async Task StreamReply([FromBody] CustomerMessageRequest request, CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(request.message))
+            {
+                Response.StatusCode = StatusCodes.Status400BadRequest;
+                await Response.WriteAsync("Message cannot be empty.", cancellationToken);
+                return;
+            }
+
+            Response.ContentType = "text/plain; charset=utf-8";
+            Response.Headers["Cache-Control"] = "no-cache";
+
+            await foreach(var chunk in _llmService.StreamReplyAsync(request.message, cancellationToken))
+            {
+                await Response.WriteAsync(chunk, cancellationToken);
+                await Response.Body.FlushAsync(cancellationToken);
+            }
+        }
     }
 }
