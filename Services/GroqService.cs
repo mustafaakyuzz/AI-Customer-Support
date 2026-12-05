@@ -8,12 +8,14 @@ namespace AiCustomerSupport.Api.Services
     public class GroqService : ILlmService
     {
         private readonly HttpClient _httpClient;
-        private readonly string _model;
+        private readonly string _analysisModel;
+        private readonly string _replyModel;
         public GroqService(HttpClient httpClient, IConfiguration configuration)
         {
             _httpClient = httpClient;
             var api_key = configuration["Groq:ApiKey"] ?? throw new InvalidOperationException("Groq Api Key is missing");
-            _model = configuration["Groq:Model"] ?? throw new InvalidOperationException("Groq model is missing");
+            _analysisModel = configuration["Groq:AnalysisModel"] ?? throw new InvalidOperationException("Groq Analysis model is missing");
+            _replyModel = configuration["Groq:ReplyModel"] ?? throw new InvalidOperationException("Groq Reply model is missing");
 
             _httpClient.BaseAddress = new Uri(configuration["Groq:BaseUrl"]!);
             _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", api_key);
@@ -22,7 +24,7 @@ namespace AiCustomerSupport.Api.Services
         {
             var requestBody = new
             {
-                model = _model,
+                model = _analysisModel,
                 messages = new[]
                 {
                     new
@@ -81,7 +83,7 @@ namespace AiCustomerSupport.Api.Services
         {
             var requestBody = new
             {
-                model = _model,
+                model = _replyModel,
 
                 messages = new[]
                 {
