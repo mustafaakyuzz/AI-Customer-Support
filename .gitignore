@@ -1,0 +1,81 @@
+# ==============================
+# Build Outputs
+# ==============================
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+artifacts/
+publish/
+
+# ==============================
+# Visual Studio
+# ==============================
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.rsuser
+*.sln.iml
+
+# ==============================
+# Other IDEs
+# ==============================
+.vscode/
+.idea/
+*.sln.DotSettings.user
+
+# ==============================
+# Secrets and API Keys
+# ==============================
+secrets.json
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+appsettings.Secrets.json
+*.pfx
+*.p12
+*.key
+*.pem
+
+# ==============================
+# NuGet Packages
+# ==============================
+packages/
+*.nupkg
+*.snupkg
+
+# ==============================
+# Logs and Temporary Files
+# ==============================
+[Ll]ogs/
+*.log
+*.tmp
+*.temp
+*.cache
+
+# ==============================
+# Test Results and Coverage
+# ==============================
+[Tt]est[Rr]esults/
+coverage/
+*.coverage
+*.coveragexml
+
+# ==============================
+# Publish Profiles
+# ==============================
+*.pubxml
+*.pubxml.user
+*.publishsettings
+
+# ==============================
+# Operating System Files
+# ==============================
+.DS_Store
+Thumbs.db
+Desktop.ini
