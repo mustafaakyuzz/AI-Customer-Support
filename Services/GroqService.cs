@@ -1,5 +1,6 @@
 ﻿using AiCustomerSupport.Api.Models;
 using System.Net.Http.Headers;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 
 namespace AiCustomerSupport.Api.Services
@@ -74,6 +75,78 @@ namespace AiCustomerSupport.Api.Services
             });
 
             return result ?? throw new InvalidOperationException("Invalid LLM response.");
+        }
+
+        public async IAsyncEnumerable<string> StreamReplyAsync(string message, [EnumeratorCancellation] CancellationToken cancellationToken = default)
+        {
+            var requestBody = new
+            {
+                model = _model,
+
+                messages = new[]
+                {
+                    new
+                    {
+                        role = "system",
+                        content = """
+                            You are a helpful customer support assistant.
+                            Respond politely and clearly.
+                            Use the language of the customer.
+                            Do not invent order information.
+                        """
+                    },
+                    new
+                    {
+                        role = "user",
+                        content = message
+                    }
+                },
+                stream = true
+            };
+            
+            using var request = new HttpRequestMessage(HttpMethod.Post, "chat/completions")
+            {
+                Content = JsonContent.Create(requestBody)
+            };
+
+            using var response = await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+
+            response.EnsureSuccessStatusCode();
+
+            using var stream = await response.Content.ReadAsStreamAsync(cancellationToken);
+
+            using var reader = new StreamReader(stream);
+
+            while (!reader.EndOfStream)
+            {
+                var line = await reader.ReadLineAsync(cancellationToken);
+
+                if (string.IsNullOrWhiteSpace(line))
+                    continue;
+                if (!line.StartsWith("data:"))
+                    continue;
+                var data = line["data:".Length..].Trim();
+                
+                if (data == "[DONE]")
+                    yield break;
+
+                using var document = JsonDocument.Parse(data);
+                if (!document.RootElement.TryGetProperty("choices", out var choices) || choices.GetArrayLength() == 0)
+                {
+                    continue;
+                }
+
+                var delta = choices[0].GetProperty("delta");
+
+                if (delta.TryGetProperty("content", out var content)
+                    && content.ValueKind == JsonValueKind.String)
+                {
+                    var text = content.GetString();
+
+                    if (!string.IsNullOrEmpty(text))
+                        yield return text;
+                }
+            }
         }
     }
 }
